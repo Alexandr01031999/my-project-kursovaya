@@ -39,15 +39,20 @@ def load_transactions(path: str) -> list[dict[str, Any]]:
     """Загружает транзакции из файла."""
     file_path = Path(path)
     if not file_path.exists():
+        print(f"Файл не найден: {path}")
         return []
 
     if file_path.suffix == ".json":
         with file_path.open(encoding="utf-8") as f:
             data = json.load(f)
             return data if isinstance(data, list) else []
+
     elif file_path.suffix == ".csv":
         with file_path.open(encoding="utf-8", newline="") as f:
-            return list(csv.DictReader(f))
+            # Читаем CSV. Обрати внимание: у тебя в файле разделитель ';'
+            reader = csv.DictReader(f, delimiter=';')
+            return list(reader)
+
     elif file_path.suffix == ".xlsx":
         import openpyxl
         workbook = openpyxl.load_workbook(file_path)
@@ -60,6 +65,7 @@ def load_transactions(path: str) -> list[dict[str, Any]]:
             transaction = dict(zip(headers, row))
             data.append(transaction)
         return data
+
     return []
 
 
