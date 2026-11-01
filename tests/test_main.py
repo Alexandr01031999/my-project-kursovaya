@@ -29,11 +29,9 @@ def mock_load_transactions(monkeypatch):
 
 
 def test_main_success_flow(monkeypatch, capsys):
-    """Тестируем успешный сценарий прохода по меню."""
-    # 1 - JSON, EXECUTED - статус, нет - сортировка, нет - рубли, нет - поиск
-    inputs = iter(["1", "EXECUTED", "нет", "нет", "нет"])
+    # Добавили последний "нет" для статистики
+    inputs = iter(["1", "EXECUTED", "нет", "нет", "нет", "нет"])
     monkeypatch.setattr('builtins.input', lambda _="": next(inputs))
-
     main()
     captured = capsys.readouterr()
 
@@ -45,11 +43,9 @@ def test_main_success_flow(monkeypatch, capsys):
 
 
 def test_main_invalid_status(monkeypatch, capsys):
-    """Тестируем защиту от неверного ввода статуса."""
-    # Вводим неверный статус "test", потом правильный "CANCELED"
-    inputs = iter(["1", "test", "CANCELED", "нет", "нет", "нет"])
+    # Добавили последний "нет" для статистики
+    inputs = iter(["1", "test", "CANCELED", "нет", "нет", "нет", "нет"])
     monkeypatch.setattr('builtins.input', lambda _="": next(inputs))
-
     main()
     captured = capsys.readouterr()
 
@@ -58,11 +54,9 @@ def test_main_invalid_status(monkeypatch, capsys):
 
 
 def test_main_sorting_and_rub_filter(monkeypatch, capsys):
-    """Тестируем сортировку и фильтрацию по рублям."""
-    # Сортировать (да) -> по убыванию -> Только рубли (да)
-    inputs = iter(["1", "EXECUTED", "да", "по убыванию", "да", "нет"])
+    # Добавили последний "нет" для статистики
+    inputs = iter(["1", "EXECUTED", "да", "по убыванию", "да", "нет", "нет"])
     monkeypatch.setattr('builtins.input', lambda _="": next(inputs))
-
     main()
     captured = capsys.readouterr()
 
@@ -80,3 +74,17 @@ def test_main_invalid_menu(monkeypatch, capsys):
     captured = capsys.readouterr()
 
     assert "Неверный пункт меню." in captured.out
+
+
+def test_main_category_stats(monkeypatch, capsys):
+    """Тестируем вывод статистики по категориям."""
+    # Выбираем JSON, статус EXECUTED, без сортировки, без рублей, без поиска,
+    # и отвечаем "да" на статистику. Вводим категории.
+    inputs = iter(["1", "EXECUTED", "нет", "нет", "нет", "да", "Перевод организации"])
+    monkeypatch.setattr('builtins.input', lambda _="": next(inputs))
+
+    main()
+    captured = capsys.readouterr()
+
+    assert "Статистика по категориям" in captured.out
+    assert "Перевод организации:" in captured.out

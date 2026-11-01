@@ -1,10 +1,8 @@
 import csv
 import json
-import openpyxl
-
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 # Импортируем правильные функции из твоего src/masks.py
 from src.masks import get_mask_account, get_mask_card_number
@@ -45,13 +43,13 @@ def load_transactions(path: str) -> list[dict[str, Any]]:
     if file_path.suffix == ".json":
         with file_path.open(encoding="utf-8") as f:
             data = json.load(f)
-            return data if isinstance(data, list) else []
+            return cast(list[dict[str, Any]], data) if isinstance(data, list) else []
 
     elif file_path.suffix == ".csv":
         with file_path.open(encoding="utf-8", newline="") as f:
-            # Читаем CSV. Обрати внимание: у тебя в файле разделитель ';'
             reader = csv.DictReader(f, delimiter=';')
-            return list(reader)
+            # Оборачиваем в cast, чтобы mypy не ругался
+            return cast(list[dict[str, Any]], list(reader))
 
     elif file_path.suffix == ".xlsx":
         import openpyxl
@@ -64,7 +62,8 @@ def load_transactions(path: str) -> list[dict[str, Any]]:
                 continue
             transaction = dict(zip(headers, row))
             data.append(transaction)
-        return data
+        # Оборачиваем в cast
+        return cast(list[dict[str, Any]], data)
 
     return []
 
@@ -153,6 +152,17 @@ def ask_yes_no(prompt: str) -> bool:
         print("Пожалуйста, введите 'Да' или 'Нет'.")
 
 
+def show_category_stats(data: list[dict[str, Any]]) -> None:
+    """Выводит статистику по категориям операций."""
+    categories_input = input("Введите категории через запятую (например: Перевод, Вклад):\n")
+    categories = [c.strip() for c in categories_input.split(",")]
+    stats = count_operations_by_category(data, categories)
+    print("\nСтатистика по категориям:")
+    for cat, count in stats.items():
+        print(f"  {cat}: {count}")
+    print()
+
+
 def main() -> None:
     """Основная логика проекта."""
     print("Привет! Добро пожаловать в программу работы с банковскими транзакциями.")
@@ -163,7 +173,6 @@ def main() -> None:
 
     choice = input().strip()
 
-    # Проверь названия файлов в папке data! Я оставил стандартные.
     formats = {
         "1": ("JSON", "data/operations.json"),
         "2": ("CSV", "data/transactions.csv"),
@@ -204,12 +213,10 @@ def main() -> None:
         word = input("Введите слово для поиска:\n").strip()
         filtered = search_transactions(filtered, word)
 
-        # --- ОТЛАДКА ---
-        print(f"DEBUG: Всего загружено: {len(data)}")
-        print(f"DEBUG: После статуса: {len(filtered)}")
-        if filtered:
-            print(f"DEBUG: Первая транзакция: {filtered[0]}")
-        # --- КОНЕЦ ОТЛАДКИ ---
+    # Статистика по категориям
+    if ask_yes_no("Вывести статистику по категориям операций? Да/Нет\n"):
+        show_category_stats(filtered)
+
     print("Распечатываю итоговый список транзакций...")
     if not filtered:
         print("Не найдено ни одной транзакции, подходящей под ваши условия фильтрации")
