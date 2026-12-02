@@ -174,7 +174,7 @@ def main() -> None:
     choice = input().strip()
 
     formats = {
-        "1": ("JSON", "data/operations.json"),
+        "1": ("JSON", "data/user_settings.json"),
         "2": ("CSV", "data/transactions.csv"),
         "3": ("XLSX", "data/transactions_excel.xlsx")
     }
