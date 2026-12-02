@@ -1,22 +1,109 @@
 [tool.poetry]
-name = "transaction-analysis"
+name = "bank-widget"
 version = "0.1.0"
-description = "Курсовая работа: анализ транзакций"
-authors = ["Your Name"]
+description = "Bank widget for displaying transactions"
+authors = ["Alexandr Sidnev <sidnev2015@inbox.ru>"]
+readme = "README.md"
 packages = [{ include = "src" }]
 
 [tool.poetry.dependencies]
-python = "^3.10"
+python = "^3.12"
+requests = "^2.34.2"
+pytest = "^9.1.1"
 pandas = "^2.0"
-requests = "^2.31"
 openpyxl = "^3.1"
-xlrd = "^2.0.2"
-yfinance = "^1.8.0"
-
-[tool.poetry.group.dev.dependencies]
-pytest = "^7.4"
-flake8 = "^6.1"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.group.lint.dependencies]
+flake8 = "^7.0.0"
+mypy = "^1.8.0"
+isort = "^5.13.0"
+black = "^24.0.0"
+pandas-stubs = "*"
+types-openpyxl = "*"
+
+[tool.black]
+line-length = 119
+target-version = ['py312']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 119
+multi_line_output = 3
+include_trailing_comma = true
+force_grid_wrap = 0
+use_parentheses = true
+ensure_newline_before_comments = true
+known_first_party = ["src"]
+
+[tool.mypy]
+python_version = "3.12"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = false
+disallow_any_unimported = false
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = false
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+check_untyped_defs = true
+ignore_missing_imports = true
+
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = [
+    "-ra",
+    "--strict-markers",
+    "--cov=src",
+    "--cov-report=html",
+    "--cov-report=term",
+    "--cov-fail-under=80"
+]
+testpaths = [
+    "tests"
+]
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+pythonpath = ["src"]
+
+[tool.coverage.run]
+source = ["src"]
+omit = [
+    "tests/*",
+    "*/test_*.py",
+    "*/conftest.py"
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+    "raise AssertionError",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+]
+fail_under = 80
+
